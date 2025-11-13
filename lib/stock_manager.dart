@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
-// Класс для хранения данных о компоненте
 class ComponentItem {
   String name;
   int qty;
@@ -29,7 +28,6 @@ class ComponentItem {
   }
 }
 
-// Класс для хранения одного заказа
 class Order {
   final String componentName;
   final String supplier;
@@ -43,16 +41,17 @@ class Order {
     required this.date,
   });
   
+  // --- ВОТ ИСПРАВЛЕННАЯ СТРОКА ---
   Map<String, dynamic> toMap() => {
     'componentName': componentName, 'supplier': supplier, 'quantity': quantity, 'date': date.toIso8601String(),
   };
+  // --------------------------------
 
   factory Order.fromMap(Map<String, dynamic> map) => Order(
     componentName: map['componentName'], supplier: map['supplier'], quantity: map['quantity'], date: DateTime.parse(map['date']),
   );
 }
 
-// "Мозг" приложения
 class StockManager extends ChangeNotifier {
   List<ComponentItem> _components = [];
   List<Order> _orders = [];
@@ -105,6 +104,12 @@ class StockManager extends ChangeNotifier {
 
   void restock(ComponentItem component, int amount) {
     component.qty += amount;
+    saveData();
+    notifyListeners();
+  }
+
+  void removeStock(ComponentItem component, int amount) {
+    component.qty -= amount;
     saveData();
     notifyListeners();
   }

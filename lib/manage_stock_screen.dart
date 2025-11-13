@@ -1,4 +1,3 @@
-// Файл lib/manage_stock_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'stock_manager.dart';
@@ -6,24 +5,43 @@ import 'stock_manager.dart';
 class ManageStockScreen extends StatelessWidget {
   const ManageStockScreen({super.key});
 
-  void _showAddStockDialog(BuildContext context, ComponentItem component) {
+  // Переименовываем функцию, чтобы название было более общим
+  void _showAdjustStockDialog(BuildContext context, ComponentItem component) {
     final controller = TextEditingController();
     final stockManager = context.read<StockManager>();
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Пополнить запас "${component.name}"'),
+        // Меняем заголовок
+        title: Text('Изменить запас "${component.name}"'),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'Количество для добавления'),
+          // Меняем текст-подсказку
+          decoration: const InputDecoration(labelText: 'Количество для изменения'),
         ),
+        // --- ЗДЕСЬ ГЛАВНОЕ ИЗМЕНЕНИЕ: ДОБАВЛЯЕМ КНОПКИ ---
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Отмена'),
           ),
+          
+          // Новая кнопка "Отнять"
+          TextButton(
+            onPressed: () {
+              final int? amount = int.tryParse(controller.text);
+              if (amount != null && amount > 0) {
+                // Вызываем новый метод из "мозга"
+                stockManager.removeStock(component, amount);
+                Navigator.pop(context); // Закрываем окно
+              }
+            },
+            child: const Text('Отнять'),
+          ),
+          
+          // Старая кнопка "Добавить", теперь она называется так
           ElevatedButton(
             onPressed: () {
               final int? amount = int.tryParse(controller.text);
@@ -35,6 +53,7 @@ class ManageStockScreen extends StatelessWidget {
             child: const Text('Добавить'),
           ),
         ],
+        // ----------------------------------------------------
       ),
     );
   }
@@ -58,8 +77,10 @@ class ManageStockScreen extends StatelessWidget {
             child: ListTile(
               title: Text(component.name, style: const TextStyle(fontWeight: FontWeight.bold)),
               subtitle: Text('Текущий остаток: ${component.qty} ${component.unit}'),
-              trailing: const Icon(Icons.add_circle_outline),
-              onTap: () => _showAddStockDialog(context, component),
+              // Иконка теперь больше подходит по смыслу
+              trailing: const Icon(Icons.edit_note), 
+              // При нажатии вызываем нашу обновленную функцию
+              onTap: () => _showAdjustStockDialog(context, component),
             ),
           );
         },
